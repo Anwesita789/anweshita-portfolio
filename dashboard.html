@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Commerce Sales Dashboard | Anwesita Naik</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--brand:#0176d3;--brand-dark:#014486;--navy:#032d60;--bg:#f3f3f3;--card:#fff;--line:#e5e5e5;--text:#181818;--muted:#5c5c5c;--ok:#2e844a;--warn:#dd7a01;--bad:#ba0517;--info:#0b827c}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Salesforce Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+header{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 16px;height:52px;position:sticky;top:0;z-index:5}
+.logo{width:34px;height:24px;background:var(--brand);border-radius:12px 12px 12px 4px;flex:none}
+.search{flex:1;max-width:520px;border:1px solid #c9c9c9;border-radius:4px;padding:7px 12px;color:var(--muted);background:#f8f8f8}
+.hr{margin-left:auto;display:flex;align-items:center;gap:14px;color:var(--muted)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+nav{background:#fff;border-bottom:3px solid var(--brand);display:flex;overflow-x:auto;padding:0 16px}
+nav b{padding:12px 16px;font-size:15px;color:var(--navy);white-space:nowrap}
+nav a{padding:14px 14px;color:var(--text);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-3px}
+nav a.on{border-color:var(--brand);color:var(--brand);font-weight:600}
+nav a:hover{background:#f3f3f3}
+main{max-width:1320px;margin:0 auto;padding:16px}
+.pagehead{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.pagehead .ico{width:42px;height:42px;border-radius:6px;background:#ea7600;display:grid;place-items:center;color:#fff;font-size:20px}
+.pagehead small{color:var(--muted)}
+.pagehead h1{font-size:20px;font-weight:700}
+.ctl{margin-left:auto;display:flex;gap:8px}
+.btn{border:1px solid #c9c9c9;background:#fff;color:var(--brand);border-radius:4px;padding:7px 14px;font:inherit;cursor:pointer}
+.btn:hover{background:#f3f3f3}
+.btn.on,.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:focus-visible,nav a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px}
+.kpi{padding:14px 16px;border-top:3px solid var(--brand)}
+.kpi:nth-child(2){border-color:var(--ok)}.kpi:nth-child(3){border-color:#ea7600}.kpi:nth-child(4){border-color:var(--info)}.kpi:nth-child(5){border-color:#8e5be8}
+.kpi span{color:var(--muted);font-size:12px}
+.kpi strong{display:block;font-size:26px;margin:4px 0;color:var(--navy)}
+.kpi em{font-style:normal;font-size:12px;font-weight:600}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-bottom:12px}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+@media(max-width:900px){.c8,.c4,.c6{grid-column:span 12}}
+.card h2{font-size:15px;font-weight:700;padding:14px 16px 0;color:var(--navy)}
+.card p.sub{padding:2px 16px 0;color:var(--muted);font-size:12px}
+.chart{padding:12px 16px 16px;height:290px;position:relative}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+.scroll{overflow-x:auto}
+th{background:#f3f3f3;text-align:left;font-weight:600;font-size:12px;color:var(--muted);padding:8px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:hover td{background:#f9fbff}
+td a{color:var(--brand);text-decoration:none}
+td.n,th.n{text-align:right}
+.badge{padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.b-ok{background:#e3f3e8;color:var(--ok)}.b-warn{background:#fff1dc;color:#a05a00}.b-bad{background:#fde8ea;color:var(--bad)}.b-info{background:#e0f0ff;color:var(--brand-dark)}
+.bar{height:6px;background:#e5e5e5;border-radius:3px;min-width:80px}.bar i{display:block;height:100%;background:var(--brand);border-radius:3px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true"></div>
+  <div class="search">Search Orders, Accounts, Products…</div>
+  <div class="hr"><span>★</span><span>?</span><span>⚙</span><span>🔔</span><div class="avatar">AK</div></div>
+</header>
+<nav aria-label="App navigation">
+  <b>E-Commerce Sales</b><a href="index.html" style="color:#0176d3;font-weight:600">← Back to portfolio</a>
+  <a href="#" class="on">Dashboard</a><a href="#">Orders</a><a href="#">Accounts</a><a href="#">Products</a><a href="#">Opportunities</a><a href="#">Reports</a>
+</nav>
+
+<main>
+  <div class="pagehead">
+    <div class="ico" aria-hidden="true">📊</div>
+    <div><small>Dashboard</small><h1>E-Commerce Sales Performance</h1></div>
+    <div class="ctl" role="group" aria-label="Date range">
+      <button class="btn" data-r="7">Last 7 days</button>
+      <button class="btn on" data-r="30">Last 30 days</button>
+      <button class="btn" data-r="90">Last 90 days</button>
+      <button class="btn pri" id="refresh">Refresh</button>
+    </div>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+  <section class="grid">
+    <div class="card c8"><h2>Revenue vs. Target</h2><p class="sub" id="revsub"></p><div class="chart"><canvas id="rev"></canvas></div></div>
+    <div class="card c4"><h2>Orders by Channel</h2><p class="sub">Share of total orders</p><div class="chart"><canvas id="chan"></canvas></div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card c6"><h2>Revenue by Region</h2><p class="sub">Selected period, in USD</p><div class="chart"><canvas id="reg"></canvas></div></div>
+    <div class="card c6"><h2>Top Products</h2><p class="sub">Ranked by revenue</p>
+      <div class="scroll"><table><thead><tr><th>Product</th><th>Category</th><th class="n">Units</th><th class="n">Revenue</th><th>Share</th></tr></thead><tbody id="prod"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card c12"><h2>Recent Orders</h2><p class="sub">Latest 8 orders across all channels</p>
+      <div class="scroll"><table><thead><tr><th>Order</th><th>Customer</th><th>Channel</th><th>Date</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody id="ord"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<footer>Demo project built with HTML, CSS and Chart.js · Styled after Salesforce Lightning Design System · Sample data only</footer>
+
+<script>
+// ---------- Seeded sample data so the numbers stay stable on every load ----------
+let seed = 42;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const fmt = n => n >= 1e6 ? '$' + (n/1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n/1e3).toFixed(1) + 'K' : '$' + Math.round(n);
+const num = n => n.toLocaleString('en-US');
+
+function build(days){
+  const labels = [], rev = [], tgt = [];
+  const d0 = new Date(2026, 11, 13);
+  for(let i = days - 1; i >= 0; i--){
+    const d = new Date(d0); d.setDate(d0.getDate() - i);
+    labels.push(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}));
+    const wk = [0.85,0.95,1,1,1.05,1.2,1.1][d.getDay()];
+    const trend = 1 + (days - i) / days * 0.18;
+    rev.push(Math.round((34000 + rnd()*9000) * wk * trend));
+    tgt.push(38000);
+  }
+  return {labels, rev, tgt};
+}
+const products = [
+  ['Aero Wireless Earbuds','Electronics',3120,0.31],
+  ['Summit Trail Backpack','Outdoors',2480,0.24],
+  ['Lumen Smart Lamp','Home',2210,0.2],
+  ['Flex Yoga Mat Pro','Fitness',1890,0.16],
+  ['Brew Master Kettle','Kitchen',1540,0.14]
+];
+const prices = [89,64,52,38,47];
+const orders = [
+  ['SO-100482','Priya Sharma','Web Store','Dec 13','248.00','Shipped'],
+  ['SO-100481','Marcus Webb','Mobile App','Dec 13','89.00','Processing'],
+  ['SO-100480','Chen Wei','Marketplace','Dec 12','412.50','Delivered'],
+  ['SO-100479','Olivia Brown','Web Store','Dec 12','64.00','Delivered'],
+  ['SO-100478','Lucas Ferreira','Social Shop','Dec 12','129.99','Refunded'],
+  ['SO-100477','Aisha Khan','Mobile App','Dec 11','305.40','Shipped'],
+  ['SO-100476','Tom Becker','Web Store','Dec 11','52.00','Pending'],
+  ['SO-100475','Sofia Rossi','Marketplace','Dec 11','198.75','Delivered']
+];
+const badge = {Shipped:'b-info',Delivered:'b-ok',Processing:'b-warn',Pending:'b-warn',Refunded:'b-bad'};
+
+// ---------- Charts ----------
+Chart.defaults.font.family = '"Segoe UI",system-ui,Arial,sans-serif';
+Chart.defaults.color = '#5c5c5c';
+const grid = {color:'#eee'};
+let revChart, chanChart, regChart;
+
+function render(days){
+  seed = 42 + days;
+  const d = build(days);
+  const total = d.rev.reduce((a,b)=>a+b,0);
+  const target = d.tgt.reduce((a,b)=>a+b,0);
+  const orderCt = Math.round(total / 71);
+  const aov = total / orderCt;
+  const conv = 2.4 + days/90;
+  const kp = [
+    ['Total Revenue', fmt(total), '▲ 12.4% vs prior period', 'up'],
+    ['Orders', num(orderCt), '▲ 8.1% vs prior period', 'up'],
+    ['Average Order Value', '$' + aov.toFixed(2), '▲ 3.9% vs prior period', 'up'],
+    ['Conversion Rate', conv.toFixed(1) + '%', '▲ 0.3 pts vs prior period', 'up'],
+    ['Refund Rate', '2.1%', '▼ 0.4 pts vs prior period', 'down']
+  ];
+  document.getElementById('kpis').innerHTML = kp.map(k =>
+    `<div class="card kpi"><span>${k[0]}</span><strong>${k[1]}</strong><em class="${k[3]==='up'?'up':'up'}">${k[2]}</em></div>`).join('');
+  document.getElementById('revsub').textContent =
+    `${Math.round(total/target*100)}% of target (${fmt(target)}) reached`;
+
+  // Revenue line
+  revChart && revChart.destroy();
+  revChart = new Chart(document.getElementById('rev'),{
+    type:'line',
+    data:{labels:d.labels,datasets:[
+      {label:'Revenue',data:d.rev,borderColor:'#0176d3',backgroundColor:'rgba(1,118,211,.12)',fill:true,tension:.3,pointRadius:days>30?0:3,borderWidth:2},
+      {label:'Target',data:d.tgt,borderColor:'#ea7600',borderDash:[6,5],pointRadius:0,borderWidth:2}
+    ]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: $${num(c.parsed.y)}`}}},
+      scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8}},y:{grid,ticks:{callback:v=>'$'+v/1000+'K'}}}}
+  });
+
+  // Channel donut
+  chanChart && chanChart.destroy();
+  chanChart = new Chart(document.getElementById('chan'),{
+    type:'doughnut',
+    data:{labels:['Web Store','Mobile App','Marketplace','Social Shop'],datasets:[{data:[44,27,19,10],backgroundColor:['#0176d3','#06a59a','#ea7600','#8e5be8'],borderWidth:2,borderColor:'#fff'}]},
+    options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}},tooltip:{callbacks:{label:c=>`${c.label}: ${c.parsed}%`}}}}
+  });
+
+  // Region bars
+  const regions = [['North America',.38],['Europe',.27],['Asia Pacific',.22],['Latin America',.08],['Middle East',.05]];
+  regChart && regChart.destroy();
+  regChart = new Chart(document.getElementById('reg'),{
+    type:'bar',
+    data:{labels:regions.map(r=>r[0]),datasets:[{data:regions.map(r=>Math.round(total*r[1])),backgroundColor:'#0176d3',borderRadius:3,barThickness:22}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.x)}}},
+      scales:{x:{grid,ticks:{callback:v=>fmt(v)}},y:{grid:{display:false}}}}
+  });
+
+  // Top products
+  const scale = days / 30;
+  document.getElementById('prod').innerHTML = products.map((p,i)=>{
+    const units = Math.round(p[2]*scale);
+    return `<tr><td><a href="#">${p[0]}</a></td><td>${p[1]}</td><td class="n">${num(units)}</td><td class="n">$${num(units*prices[i])}</td><td><div class="bar"><i style="width:${p[3]*100*3}%"></i></div></td></tr>`;
+  }).join('');
+}
+
+document.getElementById('ord').innerHTML = orders.map(o =>
+  `<tr><td><a href="#">${o[0]}</a></td><td>${o[1]}</td><td>${o[2]}</td><td>${o[3]}</td><td class="n">$${o[4]}</td><td><span class="badge ${badge[o[5]]}">${o[5]}</span></td></tr>`).join('');
+
+document.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-r]').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  render(+b.dataset.r);
+}));
+document.getElementById('refresh').addEventListener('click', () => render(+document.querySelector('[data-r].on').dataset.r));
+render(30);
+</script>
+</body>
+</html>
